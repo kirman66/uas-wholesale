@@ -3,8 +3,6 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-import seaborn as sns
-from scipy.stats import zscore
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
@@ -233,7 +231,8 @@ elif menu == "2. Data Prep, Outlier & Korelasi":
         jml_iqr = int(((df[col] < (q1 - 1.5 * iqr)) | (df[col] > batas_atas)).sum())
 
         # Menghitung Z-Score dan jumlah data ekstrem dengan |Z| > 3
-        z_abs = np.abs(zscore(df[col]))
+        std_val = df[col].std(ddof=0)
+        z_abs = np.abs((df[col] - df[col].mean()) / std_val) if std_val > 0 else pd.Series(0.0, index=df.index)
         jml_z = int((z_abs > 3).sum())
 
         # Menambahkan satu baris ringkasan per kategori
@@ -275,7 +274,16 @@ elif menu == "2. Data Prep, Outlier & Korelasi":
     fig, ax = plt.subplots(figsize=(7.5, 5))
     fig.patch.set_alpha(0.0)
     ax.set_facecolor("none")
-    sns.heatmap(corr_df, annot=True, fmt=".2f", cmap="coolwarm", vmin=-1, vmax=1, ax=ax)
+    im = ax.imshow(corr_df.values, cmap="coolwarm", vmin=-1, vmax=1)
+    ax.set_xticks(range(len(kategori_cols)))
+    ax.set_yticks(range(len(kategori_cols)))
+    ax.set_xticklabels(kategori_cols, rotation=25, ha="right")
+    ax.set_yticklabels(kategori_cols)
+    for i in range(len(kategori_cols)):
+        for j in range(len(kategori_cols)):
+            val = corr_df.values[i, j]
+            ax.text(j, i, f"{val:.2f}", ha="center", va="center", color="#0F172A", fontsize=8.5)
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     ax.set_title(f"Heatmap Korelasi {metode_kor}", pad=12)
     plt.tight_layout()
     st.pyplot(fig)
@@ -320,7 +328,12 @@ elif menu == "3. Evaluation: Channel & Metric":
     fig2, ax2 = plt.subplots(figsize=(7.5, 3.8))
     fig2.patch.set_alpha(0.0)
     ax2.set_facecolor("none")
-    sns.boxplot(data=df, x="Channel_Label", y=pilihan_box, palette=["#2563EB", "#059669"], ax=ax2)
+    channels = ["Horeca", "Retail"]
+    box_data = [df[df["Channel_Label"] == ch][pilihan_box].dropna().values for ch in channels]
+    bp = ax2.boxplot(box_data, tick_labels=channels, patch_artist=True)
+    for patch, warna in zip(bp["boxes"], ["#2563EB", "#059669"]):
+        patch.set_facecolor(warna)
+        patch.set_alpha(0.75)
     ax2.set_title(f"Boxplot {pilihan_box} Berdasarkan Channel", pad=10)
     ax2.set_xlabel("Channel")
     ax2.set_ylabel("Pengeluaran Tahunan (m.u.)")
