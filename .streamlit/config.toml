@@ -1,0 +1,11 @@
+[theme]
+# Warna aksen utama (tombol, radio aktif, progress bar)
+primaryColor = "#2563EB"
+# Warna latar belakang utama halaman (putih bersih ala referensi)
+backgroundColor = "#FFFFFF"
+# Warna latar belakang sidebar dan kartu/kontainer sekunder (abu sangat muda)
+secondaryBackgroundColor = "#F8FAFC"
+# Warna teks utama (gelap pekat agar mudah dibaca)
+textColor = "#0F172A"
+# Jenis font
+font = "sans serif"

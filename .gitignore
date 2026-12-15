@@ -1,0 +1,9 @@
+# Folder virtual environment dan cache python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Log lokal atau file sementara jika ada
+*.log
+.DS_Store
